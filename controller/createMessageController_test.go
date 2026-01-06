@@ -21,7 +21,8 @@ func TestCreateMessageController(t *testing.T) {
 	cases := []struct {
 		name string
 		in model.CreateMessage
-		ret error
+		ret *model.Message
+		retErr error
 		expErr bool
 	}{
 		{
@@ -33,7 +34,8 @@ func TestCreateMessageController(t *testing.T) {
 					Y: 0.5,
 				},
 			},
-			ret: nil,
+			ret: &model.Message{Content: "Hello", Position: model.Position{X: 0.5, Y: 0.5}},
+			retErr: nil,
 			expErr: false,
 		},
 		{
@@ -45,7 +47,8 @@ func TestCreateMessageController(t *testing.T) {
 					Y: 0.5,
 				},
 			},
-			ret: nil,
+			ret: &model.Message{Content: "こんにちはこんにちはこんにちはこんにちはこんにちは", Position: model.Position{X: 0.5, Y: 0.5}},
+			retErr: nil,
 			expErr: false,
 		},
 		
@@ -58,7 +61,8 @@ func TestCreateMessageController(t *testing.T) {
 					Y: 0.5,
 				},
 			},
-			ret: errors.New("invalid Message Length"),
+			ret: nil,
+			retErr: errors.New("invalid Message Length"),
 			expErr: true,
 		},
 		{
@@ -70,7 +74,8 @@ func TestCreateMessageController(t *testing.T) {
 					Y: 0.5,
 				},
 			},
-			ret: errors.New("invalid Message Length"),
+			ret: nil,
+			retErr: errors.New("invalid Message Length"),
 			expErr: true,
 		},
 		
@@ -83,7 +88,8 @@ func TestCreateMessageController(t *testing.T) {
 					Y: 0.5,
 				},
 			},
-			ret: errors.New("invalid Position Range"),
+			ret: nil,
+			retErr: errors.New("invalid Position Range"),
 			expErr: true,
 		},
 		{
@@ -95,7 +101,8 @@ func TestCreateMessageController(t *testing.T) {
 					Y: 0.5,
 				},
 			},
-			ret: errors.New("invalid Position Range"),
+			ret: nil,
+			retErr: errors.New("invalid Position Range"),
 			expErr: true,
 		},
 		{
@@ -107,7 +114,8 @@ func TestCreateMessageController(t *testing.T) {
 					Y: -0.5,
 				},
 			},
-			ret: errors.New("invalid Position Range"),
+			ret: nil,
+			retErr: errors.New("invalid Position Range"),
 			expErr: true,
 		},
 		{
@@ -119,7 +127,8 @@ func TestCreateMessageController(t *testing.T) {
 					Y: 1.5,
 				},
 			},
-			ret: errors.New("invalid Position Range"),
+			ret: nil,
+			retErr: errors.New("invalid Position Range"),
 			expErr: true,
 		},
 		{
@@ -131,7 +140,8 @@ func TestCreateMessageController(t *testing.T) {
 					Y: 1.5,
 				},
 			},
-			ret: errors.New("invalid Position Range"),
+			ret: nil,
+			retErr: errors.New("invalid Position Range"),
 			expErr: true,
 		},	
 	}
@@ -142,27 +152,26 @@ func TestCreateMessageController(t *testing.T) {
 
 
 			if !tc.expErr {
-				repo.EXPECT().CreateMessage(gomock.Any(), tc.in).Return(nil)
+				repo.EXPECT().CreateMessage(gomock.Any(), tc.in).Return(tc.ret, nil)
 			}
 
 			createController := controller.NewCreateMessageController(repo)
 
-			err := createController.CreateMessage(context.Background(), tc.in)
+			msg, err := createController.CreateMessage(context.Background(), tc.in)
 
 			if tc.expErr {
-				if err.Error() != tc.ret.Error() {
-					
-					t.Errorf("Expected error %v, got %v", tc.ret, err)
-
-				} else if err == nil {
-					
-					t.Errorf("Expected error %v, got nil", tc.ret)
-				
+				if err == nil {
+					t.Errorf("Expected error %v, got nil", tc.retErr)
+				} else if err.Error() != tc.retErr.Error() {
+					t.Errorf("Expected error %v, got %v", tc.retErr, err)
 				}
 				
 			} else {
 				if err != nil {
 					t.Errorf("Expected no error, got %v", err)
+				}
+				if msg.Content != tc.ret.Content {
+					t.Errorf("Expected content %s, got %s", tc.ret.Content, msg.Content)
 				}
 			}
 			

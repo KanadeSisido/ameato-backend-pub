@@ -9,7 +9,7 @@ import (
 )
 
 type CreateMessageControllerInterface interface {
-	CreateMessage(ctx context.Context, message model.CreateMessage) error
+	CreateMessage(ctx context.Context, message model.CreateMessage) (*model.Message, error)
 }
 
 type CreateMessageController struct {
@@ -23,24 +23,25 @@ func NewCreateMessageController(createMessageRepository repository.CreateMessage
 }
 
 
-func (c *CreateMessageController) CreateMessage(ctx context.Context, message model.CreateMessage) error {
+func (c *CreateMessageController) CreateMessage(ctx context.Context, message model.CreateMessage) (*model.Message, error) {
 
 	x := message.Position.X
 	y := message.Position.Y
 
 	if len(message.Content) == 0 || utf8.RuneCountInString(message.Content) > 30 {
-		return errors.New("invalid Message Length")
+		return nil, errors.New("invalid Message Length")
 	}
 
 	if !isInRange(x, 0, 1) || !isInRange(y, 0, 1) {
-		return errors.New("invalid Position Range")
+		return nil, errors.New("invalid Position Range")
 	}
 
-	if err := c.createMessageRepository.CreateMessage(ctx, message); err != nil {
-		return errors.New("internal Server Error")
+	msg, err := c.createMessageRepository.CreateMessage(ctx, message)
+	if err != nil {
+		return nil, errors.New("internal Server Error")
 	}
 	
-	return nil
+	return msg, nil
 
 }
 
