@@ -25,9 +25,22 @@ func TestCreateMessageRepository(t *testing.T) {
 				tx := db.Begin()
 				defer tx.Rollback()
 				repository := repository.NewCreateMessageRepository(tx)
-				err := repository.CreateMessage(context.Background(), tc.message)
+				msg, err := repository.CreateMessage(context.Background(), tc.message)
 				if err != nil {
 					t.Fatalf("expected no error, got %v", err)
+				}
+
+				if msg.Content != tc.message.Content {
+					t.Fatalf("expected return content %s, got %s", tc.message.Content, msg.Content)
+				}
+				if msg.Position.X != tc.message.Position.X || msg.Position.Y != tc.message.Position.Y {
+					t.Fatalf("expected return position (%f, %f), got (%f, %f)", tc.message.Position.X, tc.message.Position.Y, msg.Position.X, msg.Position.Y)
+				}
+				if msg.ID == 0 {
+					t.Fatalf("expected return ID to be set, got 0")
+				}
+				if msg.CreatedAt == 0 {
+					t.Fatalf("expected return CreatedAt to be set, got 0")
 				}
 
 				val, err := gorm.G[model.Message](tx).Where("content = ?", tc.message.Content).Find(context.Background())
