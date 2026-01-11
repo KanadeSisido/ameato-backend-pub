@@ -1,0 +1,21 @@
+name: light test
+
+on:
+  pull_request:
+    branches:
+      types:
+        - opened
+        - synchronize
+jobs:
+  light_test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Go Environment
+        uses: actions/setup-go@v6.1.0
+        with:
+          go-version: "1.25.5"
+      - name: Run Tests (LightTest)
+        env:
+          ENV_LightTest: "true"
+        run: go test -v ./...
