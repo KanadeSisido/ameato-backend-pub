@@ -20,5 +20,5 @@ type ErrorResponse struct {
 }
 
 type CreatedResponse struct {
-	Status string `json:"status"`
+	Message MessageResponse `json:"message" binding:"required"`
 }

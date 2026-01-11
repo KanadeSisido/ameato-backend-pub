@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"go.uber.org/mock/gomock"
 )
@@ -34,7 +35,12 @@ func TestCreateMessageController(t *testing.T) {
 					Y: 0.5,
 				},
 			},
-			ret: &model.Message{Content: "Hello", Position: model.Position{X: 0.5, Y: 0.5}},
+			ret: &model.Message{
+					Content: "Hello",
+					CreatedAt: time.Now().Unix(),
+					Position: model.Position{X: 0.5, Y: 0.5},
+				},
+			
 			retErr: nil,
 			expErr: false,
 		},
@@ -47,7 +53,12 @@ func TestCreateMessageController(t *testing.T) {
 					Y: 0.5,
 				},
 			},
-			ret: &model.Message{Content: "こんにちはこんにちはこんにちはこんにちはこんにちは", Position: model.Position{X: 0.5, Y: 0.5}},
+			ret: &model.Message{
+				Content: "こんにちはこんにちはこんにちはこんにちはこんにちは",
+				CreatedAt: time.Now().Unix(),
+				Position: model.Position{X: 0.5, Y: 0.5},
+			},
+				
 			retErr: nil,
 			expErr: false,
 		},

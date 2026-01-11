@@ -8,6 +8,7 @@ import (
 
 	"github.com/joho/godotenv"
 	"gorm.io/driver/mysql"
+	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )
 
@@ -15,12 +16,25 @@ func InitTestDB(t *testing.T) *gorm.DB {
 	t.Helper()
 
 	err := godotenv.Load("../.env")
-	if err != nil {
+	
+	isLightTest := os.Getenv("ENV_LightTest") == "true"
+
+	if !isLightTest && err != nil {
 		t.Fatalf("failed to load environment variables: %v", err)
 	}
+	
+	var diaclector gorm.Dialector
 
-	dsn := createTestDsn(os.Getenv("DB_USERNAME"), os.Getenv("DB_PASSWORD"), os.Getenv("DB_TEST_NAME"))
-	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{})
+	if isLightTest {
+		// LightTest環境の場合はSQLiteのインメモリDBを使用（pull-requestでの軽量テスト用）
+		diaclector = sqlite.Open("file::memory:?cache=shared")
+	
+	} else {
+		// 通常のテスト環境の場合はmariadbを使用
+		diaclector = mysql.Open(createTestDsn(os.Getenv("DB_USERNAME"), os.Getenv("DB_PASSWORD"), os.Getenv("DB_TEST_NAME")))
+	}
+
+	db, err := gorm.Open(diaclector, &gorm.Config{})
 
 	if err != nil {
 		t.Fatalf("failed to connect database: %v", err)

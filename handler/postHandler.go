@@ -15,7 +15,7 @@ type PostHandler struct {
 	createMessageController controller.CreateMessageControllerInterface
 }
 
-	func NewPostHandler(createMessageController controller.CreateMessageControllerInterface) *PostHandler {
+func NewPostHandler(createMessageController controller.CreateMessageControllerInterface) *PostHandler {
 	return &PostHandler{
 		createMessageController: createMessageController,
 	}
@@ -27,7 +27,7 @@ type PostHandler struct {
 // @accept json
 // @produce json
 // @param message body model.CreateMessage true "Message to create"
-// @Success 201 {object} model.Message
+// @Success 201 {object} model.CreatedResponse
 // @Failure 400 {object} model.ErrorResponse
 // @Failure 500 {object} model.ErrorResponse
 // @Router /api/messages [post]
@@ -44,7 +44,7 @@ func (h *PostHandler) PostHandler(ctx *gin.Context) {
 		return
 	}
 
-	msg, err := h.createMessageController.CreateMessage(context, requestBody)
+	msgRes, err := h.createMessageController.CreateMessage(context, requestBody)
 	
 	if err != nil {
 		ctx.JSON(500, gin.H{
@@ -53,5 +53,5 @@ func (h *PostHandler) PostHandler(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(201, msg)
+	ctx.JSON(201, gin.H{"message": *msgRes})
 }

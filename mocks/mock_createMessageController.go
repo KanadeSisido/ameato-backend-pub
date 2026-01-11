@@ -42,10 +42,10 @@ func (m *MockCreateMessageControllerInterface) EXPECT() *MockCreateMessageContro
 }
 
 // CreateMessage mocks base method.
-func (m *MockCreateMessageControllerInterface) CreateMessage(ctx context.Context, message model.CreateMessage) (*model.Message, error) {
+func (m *MockCreateMessageControllerInterface) CreateMessage(ctx context.Context, message model.CreateMessage) (*model.MessageResponse, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "CreateMessage", ctx, message)
-	ret0, _ := ret[0].(*model.Message)
+	ret0, _ := ret[0].(*model.MessageResponse)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }

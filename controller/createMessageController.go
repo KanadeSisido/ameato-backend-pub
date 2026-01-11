@@ -9,7 +9,7 @@ import (
 )
 
 type CreateMessageControllerInterface interface {
-	CreateMessage(ctx context.Context, message model.CreateMessage) (*model.Message, error)
+	CreateMessage(ctx context.Context, message model.CreateMessage) (*model.MessageResponse, error)
 }
 
 type CreateMessageController struct {
@@ -23,7 +23,7 @@ func NewCreateMessageController(createMessageRepository repository.CreateMessage
 }
 
 
-func (c *CreateMessageController) CreateMessage(ctx context.Context, message model.CreateMessage) (*model.Message, error) {
+func (c *CreateMessageController) CreateMessage(ctx context.Context, message model.CreateMessage) (*model.MessageResponse, error) {
 
 	x := message.Position.X
 	y := message.Position.Y
@@ -40,8 +40,17 @@ func (c *CreateMessageController) CreateMessage(ctx context.Context, message mod
 	if err != nil {
 		return nil, errors.New("internal Server Error")
 	}
+
+	msgRes := &model.MessageResponse{
+		Content: msg.Content,
+		Opacity: 1.0,
+		Position: model.Position{
+			X: msg.Position.X,
+			Y: msg.Position.Y,
+		},
+	}
 	
-	return msg, nil
+	return msgRes, nil
 
 }
 

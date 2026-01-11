@@ -19,7 +19,7 @@ import (
 type testCasesType struct{
 	name string
 	in any
-	mockRet *model.Message
+	mockRet *model.MessageResponse
 	mockErr error
 	expectCode int
 	expectReturn gin.H
@@ -43,11 +43,11 @@ func TestPostHandler(t *testing.T) {
 					Y: 0.5,
 				},
 			},
-			mockRet: &model.Message{Content: "Hello", Position: model.Position{X: 0.5, Y: 0.5}},
+			mockRet: &model.MessageResponse{Content: "Hello", Opacity: 1.0, Position: model.Position{X: 0.5, Y: 0.5}},
 			mockErr: nil,
 			expectCode: 201,
 			expectReturn: gin.H{
-				"ID": 0, "CreatedAt": 0, "DeletedAt": nil, "content": "Hello", "created_at": 0, "position": map[string]interface{}{"x": 0.5, "y": 0.5},
+				"content": "Hello", "opacity": 1.0, "position": map[string]interface{}{"x": 0.5, "y": 0.5},
 			},
 		},
 		{
@@ -130,8 +130,12 @@ func TestPostHandler(t *testing.T) {
 	
 			// Simplified body check because JSON marshaling of struct vs map might differ in order/int types
 			if tc.expectCode == 201 {
-				var resp model.Message
-				json.Unmarshal(w.Body.Bytes(), &resp)
+
+				var createdResp model.CreatedResponse
+				json.Unmarshal(w.Body.Bytes(), &createdResp)
+				
+				resp := createdResp.Message
+
 				if resp.Content != tc.mockRet.Content {
 					t.Errorf("expected content %s, got %s", tc.mockRet.Content, resp.Content)
 				}
