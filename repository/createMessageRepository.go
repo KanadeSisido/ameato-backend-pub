@@ -9,7 +9,7 @@ import (
 )
 
 type CreateMessageRepositoryInterface interface {
-	CreateMessage(ctx context.Context, message model.CreateMessage) error
+	CreateMessage(ctx context.Context, message model.CreateMessage) (*model.Message, error)
 }
 
 type CreateMessageRepository struct {
@@ -22,7 +22,7 @@ func NewCreateMessageRepository(db *gorm.DB) *CreateMessageRepository {
 	}
 }
 
-func (r *CreateMessageRepository) CreateMessage(ctx context.Context, message model.CreateMessage) error {
+func (r *CreateMessageRepository) CreateMessage(ctx context.Context, message model.CreateMessage) (*model.Message, error) {
 
 	msg := model.Message{
 		Content: message.Content,
@@ -36,8 +36,8 @@ func (r *CreateMessageRepository) CreateMessage(ctx context.Context, message mod
 	err := gorm.G[model.Message](r.DB).Create(ctx, &msg)
 
 	if err != nil {
-		return err
+		return nil, err
 	}
 
-	return nil
+	return &msg, nil
 }

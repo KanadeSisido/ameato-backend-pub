@@ -12,8 +12,10 @@ components:
       type: object
     model.CreatedResponse:
       properties:
-        status:
-          type: string
+        message:
+          $ref: '#/components/schemas/model.MessageResponse'
+      required:
+      - message
       type: object
     model.ErrorResponse:
       properties:
@@ -91,12 +93,12 @@ paths:
         description: Message to create
         required: true
       responses:
-        "200":
+        "201":
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/model.CreatedResponse'
-          description: OK
+          description: Created
         "400":
           content:
             application/json:
