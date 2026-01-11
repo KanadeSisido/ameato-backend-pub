@@ -10,12 +10,19 @@ services:
     env_file:
       - .env
     depends_on:
-      - db
+      db:
+        condition: service_healthy
   db:
-    image: mariadb:latest
-    volumes:
-      - ./db_data:/var/lib/mysql
+    build:
+      context: .
+      dockerfile: Dockerfile.db
     restart: always
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 3
     ports:
       - "3306:3306"
     env_file:
