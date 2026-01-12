@@ -3,10 +3,9 @@ name: light test
 on:
   workflow_dispatch:
   pull_request:
-    branches:
-      types:
-        - opened
-        - synchronize
+    types:
+      - opened
+      - synchronize
 jobs:
   light_test:
     runs-on: ubuntu-latest
