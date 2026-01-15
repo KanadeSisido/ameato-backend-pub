@@ -3,7 +3,6 @@ name: full test
 on:
   workflow_dispatch:
   workflow_call:
-
 jobs:
   full_test:
     runs-on: ubuntu-latest
@@ -28,7 +27,7 @@ jobs:
           export $(cat .env | xargs) && envsubst < ./scripts/init_db.sql.template > ./scripts/init_db.sql
 
       - name: Setup Docker Compose
-        run: docker compose up -d db -f compose.yml
+        run: docker compose -f compose.yml up -d db
 
       - name: Setup Go Environment
         uses: actions/setup-go@v6.1.0
