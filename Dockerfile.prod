@@ -1,0 +1,9 @@
+FROM gcr.io/distroless/static-debian12
+
+COPY main /main
+COPY .env /.env
+
+EXPOSE 8000
+
+USER nonroot:nonroot
+ENTRYPOINT ["/main"]
