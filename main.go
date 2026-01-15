@@ -17,7 +17,7 @@ func main() {
 		fmt.Println("Fatal: Error loading .env file", err)
 		return
 	}
-
+	fmt.Println("Info: .env file loaded successfully")
 	engine := InitializeRouter()
 	engine.Run(":8000")
 }
