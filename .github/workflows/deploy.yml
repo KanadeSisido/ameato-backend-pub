@@ -32,19 +32,3 @@ jobs:
           file: ./Dockerfile.prod
           push: true
           tags: ghcr.io/${{ github.repository_owner }}/backend:latest
-
-  deploy:
-    needs: build-and-push
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Deploy to Azure VM via SSH
-        uses: appleboy/ssh-action@v1.2.4
-        with:
-          host: ${{ secrets.AZURE_VM_HOST }}
-          username: ${{ secrets.AZURE_VM_USERNAME }}
-          key: ${{ secrets.AZURE_VM_SSH_KEY }}
-          script: |
-            cd ~/ameato-backend
-            docker-compose -f compose.prod.yml pull
-            docker-compose -f compose.prod.yml up -d
