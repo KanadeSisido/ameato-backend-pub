@@ -1,0 +1,38 @@
+name: full test
+
+on:
+  workflow_dispatch:
+  workflow_call:
+jobs:
+  full_test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install envsubst
+        run: sudo apt-get update && sudo apt-get install -y gettext
+
+      - name: Setup EnvFile
+        run: |
+          cat <<EOF > .env
+          DB_USERNAME=ameato_ci_user
+          DB_PASSWORD=ameato_ci_password
+          DB_NAME=ameato_db
+          DB_TEST_NAME=ameato_test_db
+          MYSQL_ROOT_PASSWORD=ameato_root_password
+          EOF
+
+      - name: generate init_db.sql
+        run: |
+          export $(cat .env | xargs) && envsubst < ./scripts/init_db.sql.template > ./scripts/init_db.sql
+
+      - name: Setup Docker Compose
+        run: docker compose -f compose.yml up -d db
+
+      - name: Setup Go Environment
+        uses: actions/setup-go@v6.1.0
+        with:
+          go-version: "1.25.5"
+
+      - name: Run Tests
+        run: go test -v ./...

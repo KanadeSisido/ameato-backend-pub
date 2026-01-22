@@ -57,6 +57,20 @@ Clean Architecture を意識したレイヤー構造を採用しています。
 API ドキュメントは Swagger で管理されています。
 `docs/swagger.yaml` を参照してください。
 
+### CI/CD
+
+GitHub Actions を使用して CI/CD を構築しています。
+データベースを in-memory の SQLite に置き換えた「lite-test」と、本番環境と同様の MariaDB を使用した「full-test」の 2 種類のテストがあります。CI では、lite-test がプルリクエストごとに実行され、full-test は main ブランチへのマージ時に実行されます。
+
+デプロイは「deploy」で自動で行われます。
+
+### 本番環境
+
+azure の VM 上で Docker Compose を使用してデプロイされています。
+Actions でビルドされた実行可能ファイルが VM に転送され、Compose で起動されます。
+セキュリティのため、distroless な OS が使用されています。
+本番環境の設定は `compose.prod.yml` を参照してください。
+
 ## 環境変数 (Environment Variables)
 
 `backend/.env.example` を参考に `.env` を作成してください。
@@ -81,9 +95,10 @@ API ドキュメントは Swagger で管理されています。
 
 1.  Docker で起動します（推奨）。
     ```bash
-    docker compose up -d
+    docker compose -f compose.yml up -d
     ```
     または、ローカルで実行する場合は依存関係を解決して起動します。なお、MariaDB が必要です。
+    DB の起動には時間がかかる場合があります。(20~30s)
     依存関係の解決と起動は以下のコマンドで行います。
     ```bash
     go mod tidy

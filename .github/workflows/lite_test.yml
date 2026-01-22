@@ -1,7 +1,11 @@
-name: light test
+name: lite test
 
 on:
   workflow_dispatch:
+  pull_request:
+    types:
+      - opened
+      - synchronize
 jobs:
   light_test:
     runs-on: ubuntu-latest
