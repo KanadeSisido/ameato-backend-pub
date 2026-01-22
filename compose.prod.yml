@@ -3,8 +3,6 @@ services:
     image: ghcr.io/${GITHUB_REPOSITORY_OWNER}/backend:latest
     restart: always
     env_file: .env
-    ports:
-      - "30443:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -23,3 +21,19 @@ services:
       interval: 10s
       timeout: 5s
       retries: 3
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+
+  volumes:
+    db_data_prod:
+    caddy_data:
+    caddy_config:
