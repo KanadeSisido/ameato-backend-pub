@@ -1,43 +1,50 @@
-name: Setting up Azure
+name: Build and Deploy
 
 on:
   push:
     branches:
-      - master
+      - main
+  workflow_dispatch:
+
 jobs:
-  setting_up_deploy:
+  build-and-push:
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Setup Go
-        uses: actions/setup-go@v6.1.0
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
         with:
-          go-version: "1.25.5"
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build Application for arm64
-        run: GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o main .
-
-      - name: Copy files to Azure VM
-        uses: appleboy/scp-action@v0.1.7
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
         with:
-          host: ${{ secrets.AZURE_IP }}
-          username: ${{ secrets.AZURE_USER }}
-          key: ${{ secrets.AZURE_SSH_KEY }}
-          port: ${{ secrets.AZURE_PORT }}
-          # バイナリを送る(scpは上書きしてくれるのでOK)
-          source: "main"
-          target: "~/app"
-      - name: ReBuild Application on Azure VM
-        uses: appleboy/ssh-action@v0.1.7
-        with:
-          host: ${{ secrets.AZURE_IP }}
-          username: ${{ secrets.AZURE_USER }}
-          key: ${{ secrets.AZURE_SSH_KEY }}
-          port: ${{ secrets.AZURE_PORT }}
+          context: .
+          file: ./Dockerfile.prod
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/backend:latest
 
-          # mainだけ再デプロイ
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to Azure VM via SSH
+        uses: appleboy/ssh-action@v1.2.4
+        with:
+          host: ${{ secrets.AZURE_VM_HOST }}
+          username: ${{ secrets.AZURE_VM_USERNAME }}
+          key: ${{ secrets.AZURE_VM_SSH_KEY }}
           script: |
-            cd ~/app
-            chmod +x main
-            docker compose -f compose.prod.yml up -d --build --no-deps backend
+            cd ~/ameato-backend
+            docker-compose -f compose.prod.yml pull
+            docker-compose -f compose.prod.yml up -d
