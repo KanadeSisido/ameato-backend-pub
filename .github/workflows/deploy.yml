@@ -89,6 +89,6 @@ jobs:
             export IMAGE_OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
 
             docker compose -f compose.prod.yml pull backend
-            docker compose -f compose.prod.yml up -d backend
+            docker compose -f compose.prod.yml up -d
             docker image prune -f
           EOF
