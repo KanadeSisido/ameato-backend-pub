@@ -1,6 +1,6 @@
 services:
   backend:
-    image: ghcr.io/${GITHUB_REPOSITORY_OWNER}/backend:latest
+    image: ghcr.io/${IMAGE_OWNER}/ameato-backend:${TAG:-latest}
     restart: always
     env_file: .env
     depends_on:
@@ -22,18 +22,27 @@ services:
       timeout: 5s
       retries: 3
 
-  caddy:
-    image: caddy:2
+  tunnel:
+    image: cloudflare/cloudflared:latest
     restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile
-      - caddy_data:/data
-      - caddy_config:/config
+    command: tunnel --no-autoupdate run
+    env_file:
+      - .env.cloudflared
+    extra_hosts:
+      - "host.docker.internal: host-gateway"
+
+  # caddy:
+  #   image: caddy:2
+  #   restart: unless-stopped
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   volumes:
+  #     - ./Caddyfile:/etc/caddy/Caddyfile
+  #     - caddy_data:/data
+  #     - caddy_config:/config
 
   volumes:
     db_data_prod:
-    caddy_data:
-    caddy_config:
+    # caddy_data:
+    # caddy_config:
