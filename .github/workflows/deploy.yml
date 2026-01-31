@@ -6,6 +6,9 @@ on:
       - main
   workflow_dispatch:
 
+env:
+  IMAGE_NAME: ameato-backend
+
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
@@ -31,4 +34,4 @@ jobs:
           context: .
           file: ./Dockerfile.prod
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/backend:latest
+          tags: ghcr.io/${{ github.repository }}/${{ env.IMAGE_NAME }}:latest
