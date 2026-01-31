@@ -14,10 +14,11 @@ func main() {
 	err := godotenv.Load()
 	
 	if err != nil {
-		fmt.Println("Fatal: Error loading .env file", err)
-		return
+		fmt.Println("Info: .env file not found. Using system Environment variables", err)
+	} else {
+		fmt.Println("Info: .env file loaded successfully")
 	}
-	fmt.Println("Info: .env file loaded successfully")
+
 	engine := InitializeRouter()
 	engine.Run(":8000")
 }
