@@ -1,5 +1,0 @@
-ameato-backend.sisido.dev {
-    handle_path /api/* {
-        reverse_proxy backend:8000
-    }
-}
